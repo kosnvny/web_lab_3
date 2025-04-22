@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.1"
+             xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+             http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
+    <persistence-unit name="PERSISTENCE">
+        <class>entity.ResultEntity</class>
+        <properties>
+            <!--PostgreSQL-->
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/some_ones_lab" />
+            <property name="jakarta.persistence.jdbc.user" value="some_ones_lab_host" />
+            <property name="jakarta.persistence.jdbc.password" value="12345678" />
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver" />
+
+            <!-- Oracle -->
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:oracle:thin:@localhost:1521:xe" />
+            <property name="jakarta.persistence.jdbc.user" value="oracle_user" />
+            <property name="jakarta.persistence.jdbc.password" value="oracle_password" />
+            <property name="jakarta.persistence.jdbc.driver" value="oracle.jdbc.OracleDriver" />
+
+            <!--EclipseLink-->
+            <property name="eclipselink.logging.level" value="FINE"/>  <!-- Уровень логирования -->
+            <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>  <!-- Автогенерация схемы -->
+            <property name="eclipselink.target-database" value="PostgreSQL"/>  <!-- Тип базы данных -->
+            <property name="eclipselink.cache.shared.default" value="false"/>  <!-- Отключение кэширования по умолчанию -->
+            <property name="eclipselink.weaving" value="false"/>  <!-- Выключение байткодовой генерации -->
+            <property name="eclipselink.persistence-context.flush-mode" value="AUTO"/>  <!-- Настройка flush режима -->
+            <property name="eclipselink.jdbc.time-zone" value="UTC"/>  <!-- Часовой пояс -->
+
+            <!-- Hibernate-specific config -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect" />
+            <property name="hibernate.hbm2ddl.auto" value="update" />
+            <property name="hibernate.show_sql" value="true" />
+            <property name="hibernate.format_sql" value="true" />
+            <property name="hibernate.jdbc.time_zone" value="UTC"/>
+            <property name="hibernate.id.new_generator_mappings" value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>

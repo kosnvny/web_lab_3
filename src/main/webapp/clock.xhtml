@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Let's go!!</title>
+    <style>
+        body {
+            background-image: url("#{resource['images:tardis.png']}");
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Стили для контейнера с часами */
+        .clock-container {
+            position: relative;
+            text-align: center;
+            margin-bottom: 50px; /* Добавим немного отступа от других элементов */
+        }
+
+        /* Контейнер для всех кнопок */
+        .doctor-container {
+            display: flex;
+            flex-wrap: wrap; /* Обеспечит перенос элементов при нехватке места */
+            justify-content: center;
+            align-items: center;
+            gap: 20px; /* Промежутки между элементами */
+            padding: 20px;
+        }
+
+        /* Обертка для каждой кнопки и изображения */
+        .doctor-button-wrapper {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Стилизация кнопок */
+        .doctor-button {
+            background-color: white;
+            border: 2px solid #ccc;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        /* Стили для изображений */
+        .doctor-image {
+            width: 150px;  /* Размер картинки */
+            height: 150px; /* Размер картинки */
+            object-fit: cover; /* Чтобы картинка не искажалась */
+            margin-top: 10px;
+        }
+
+        /* SVG стили для часов */
+        svg {
+            width: 250px;
+            height: 250px;
+        }
+
+        /* Стили для стрелок */
+        line {
+            transition: transform 0.1s ease-out;
+        }
+    </style>
+    <script type="text/javascript">
+        function updateClock() {
+            var now = new Date();
+            var seconds = now.getSeconds();
+            var minutes = now.getMinutes();
+            var hours = now.getHours();
+
+            // some problems occur when it's nn:kk:59
+
+            var secDeg = (seconds * 6); // 360 / 60
+            var minDeg = (minutes * 6) + (seconds * 0.1); // 360 / 60 + seconds' influence
+            var hourDeg = (hours % 12) * 30 + (minutes * 0.5); // 360 / 12 + minutes' influence
+
+            // Обновляем повороты стрелок
+            document.getElementById("secondHand").setAttribute("transform", "rotate(" + secDeg + " 100 100)");
+            document.getElementById("minuteHand").setAttribute("transform", "rotate(" + minDeg + " 100 100)");
+            document.getElementById("hourHand").setAttribute("transform", "rotate(" + hourDeg + " 100 100)");
+        }
+
+        setInterval(updateClock, 1000);
+    </script>
+</head>
+<body onload="updateClock(); document.getElementById('my-audio').play();">
+<audio id="my-audio" src="resources/sounds/tardis.mp3"></audio>
+<h:form>
+    <!-- SVG для отображения часов -->
+    <div class="clock-container">
+        <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="95" fill="none" stroke="white" stroke-width="3" />
+            <!-- Часовая стрелка -->
+            <line id="hourHand" x1="100" y1="100" x2="100" y2="60" stroke="white" stroke-width="6" transform="rotate(0 100 100)" />
+            <!-- Минутная стрелка -->
+            <line id="minuteHand" x1="100" y1="100" x2="100" y2="50" stroke="white" stroke-width="4" transform="rotate(0 100 100)" />
+            <!-- Секундная стрелка -->
+            <line id="secondHand"
+                  x1="100" y1="100" x2="100" y2="40"
+                  stroke="white" stroke-width="2"
+                  transform="rotate(0 100 100)"
+                  style="#secondHand {
+                      transition: transform 0.5s ease-in-out;
+                      transform-origin: 100px 100px;
+                      }"/>
+        </svg>
+    </div>
+
+    <div class="doctor-container">
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="nine" styleClass="doctor-button" value="Ninth Doctor">
+                <img src="#{resource['images/nine.jpg']}" width="150" height="150" />
+            </h:commandButton>
+        </div>
+
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="ten" styleClass="doctor-button" value="Tenth Doctor">
+                <img src="#{resource['images/ten.jpg']}" alt="Ten Doctor" class="doctor-image" />
+            </h:commandButton>
+        </div>
+
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="eleven" styleClass="doctor-button" value="Eleventh Doctor">
+                <img src="#{resource['images/eleven.jpg']}" class="doctor-image" />
+            </h:commandButton>
+        </div>
+
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="twelve" styleClass="doctor-button" value="Twelfth Doctor">
+                <img src="#{resource['images/twelve.jpg']}" class="doctor-image" />
+            </h:commandButton>
+        </div>
+
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="thirteen" styleClass="doctor-button" value="Thirteenth Doctor">
+                <img src="#{resource['images/thirteen.jpg']}" class="doctor-image" />
+            </h:commandButton>
+        </div>
+
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="fourteen" styleClass="doctor-button" value="Fourteenth Doctor">
+                <img src="#{resource['images/fourteen.jpg']}" class="doctor-image" />
+            </h:commandButton>
+        </div>
+
+        <div class="doctor-button-wrapper">
+            <h:commandButton action="fifteen" styleClass="doctor-button" value="Fifteenth Doctor">
+                <img src="#{resource['images/fifteen.jpg']}" class="doctor-image" />
+            </h:commandButton>
+        </div>
+    </div>
+</h:form>
+</body>
+</html>

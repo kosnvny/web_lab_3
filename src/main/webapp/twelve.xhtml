@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ace="http://www.icesoft.com/icefaces/components"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+    <style>
+        /* Общие стили для страницы */
+        body {
+            background-image: url('resources/images/mainwindow/twelve.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Убираем белый фон у формы и даём ей прозрачный фон */
+        h:form {
+            width: 80%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: transparent; /* Прозрачный фон */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        /* Убираем фон у всех div контейнеров */
+        #coords-div, #chart-div, #results-div {
+            background-color: transparent; /* Прозрачный фон */
+            border: none; /* Убираем любые рамки */
+            padding: 15px; /* Отступы */
+            margin-bottom: 20px; /* Расстояние между элементами */
+            box-shadow: none; /* Убираем тени */
+        }
+
+        /* Убираем фон и рамку у svg */
+        #chart-div svg {
+            background-color: transparent; /* Прозрачный фон */
+            border: none; /* Убираем рамку */
+        }
+
+        /* Убираем белый фон у кнопок и полей ввода */
+        p:inputText, p:commandButton {
+            background-color: transparent; /* Прозрачный фон */
+            border: 1px solid #ccc; /* Легкая рамка */
+        }
+
+        /* Стили для контейнера с результатами */
+        #results-div {
+            display: flex;
+            flex-direction: column; /* В столбик */
+            margin-bottom: 20px;
+            background-color: transparent; /* Прозрачный фон */
+        }
+
+        /* Стили для контейнера координат */
+        #coords-div {
+            display: flex;
+            flex-direction: column; /* В столбик */
+            margin-bottom: 20px;
+            background-color: transparent; /* Прозрачный фон */
+        }
+
+        /* Убираем белый фон у элементов с ошибками */
+        #error {
+            display: none; /* Не показывать блок ошибок */
+            color: black;
+            background-color: transparent; /* Прозрачный фон */
+            margin-bottom: 2%;
+            border-radius: 5px;
+        }
+
+        /* Респонсивные стили */
+        @media (max-width: 768px) {
+            h:form {
+                width: 90%;
+                padding: 15px;
+            }
+
+            p:inputText {
+                width: 100%;
+            }
+
+            svg {
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+    <script type="text/javascript" src="js/doctor.js" />
+    <title>Лабораторная 3</title>
+</h:head>
+<h:body>
+    <div id="chart-div">
+        <!-- SVG container for coordinate system -->
+        <svg width="500" height="500" xmlns="http://www.w3.org/2000/svg" id="area">
+            <!-- X and Y axes -->
+            <line id="axis-x" x1="50" y1="250" x2="450" y2="250" stroke="gray" stroke-width="2"/>
+            <line id="axis-y" x1="250" y1="50" x2="250" y2="450" stroke="gray" stroke-width="2"/>
+
+            <!-- Other elements for SVG (arrows, shapes, labels) -->
+            <polygon id="arrow-x" points="450,245 450,255 460,250" fill="gray"/>
+            <polygon id="arrow-y" points="245,50 255,50 250,40" fill="gray"/>
+
+            <!-- 1st Quarter: Quarter circle with radius r/2 -->
+            <path id="quarter-circle" d="M 250 250 L 250 200 A 100 100 0 0 1 300 250 Z" fill-opacity="0.2" fill="#70091c" stroke="#70091c"/>
+
+            <!-- 2nd Quarter: Isosceles right triangle with legs r/2 -->
+            <polygon id="triangle" points="250,250 250,200 200,250" fill="#70091c" fill-opacity="0.2" stroke="#70091c"/>
+
+            <!-- 3rd Quarter: Rectangle with width r and height r/2 -->
+            <rect id="rect" x="150" y="250" width="100" height="50" fill="#70091c" fill-opacity="0.2" stroke="#70091c"/>
+
+            <!-- Axis labels and markers -->
+            <text x="260" y="50" id="text-y" fill="white">Y</text>
+            <text x="450" y="240" id="text-x" fill="white">X</text>
+
+            <line id="mark-neg-rx" x1="150" y1="245" x2="150" y2="255" stroke="gray" stroke-width="2"/>
+            <line id="mark-rx" x1="400" y1="245" x2="400" y2="255" stroke="gray" stroke-width="2"/>
+            <line id="mark-ry" x1="245" y1="150" x2="255" y2="150" stroke="gray" stroke-width="2"/>
+            <line id="mark-neg-ry" x1="245" y1="400" x2="265" y2="400" stroke="gray" stroke-width="2"/>
+
+            <text x="155" y="245" id="label-neg-rx" class="small" fill="black">-R</text>
+            <text x="403" y="245" id="label-rx" class="small" fill="black">R</text>
+            <text x="270" y="410" id="label-neg-ry" class="small" fill="black">-R</text>
+            <text x="270" y="154" id="label-ry" class="small" fill="black">R</text>
+        </svg>
+    </div>
+
+    <div id="points-data" style="visibility: hidden">
+        <ui:repeat value="#{controllerBean.getResultList()}" var="dot">
+                                                <span class="point" data-x="#{dot.x}" data-y="#{dot.y}"
+                                                      data-result="#{dot.result}"/>
+        </ui:repeat>
+    </div>
+
+    <h:form id="coordinatesForm">
+
+        <div id="error" hidden="hidden" />
+
+        <!-- Ввод координат -->
+        <div id="coords-div" style="color: gray">
+            <h:outputLabel for="xCoord" value="Координата X: " />
+            <p:inputText id="xCoord" value="#{bean.xCoord}" required="true" validatorMessage="Некорректная координата X"/>
+
+            <h:outputLabel for="yCoord" value="Координата Y: " />
+            <p:inputText id="yCoord" value="#{bean.yCoord}" required="true" validatorMessage="Некорректная координата Y"/>
+
+            <h:outputLabel for="radius" value="Радиус области: " />
+            <p:inputText id="radius" value="#{bean.radius}" required="true" validatorMessage="Некорректный радиус"/>
+            <!--
+            <h:inputHidden value="#{bean.executeTime}" />
+            <h:inputHidden value="#{bean.timeTik}" />
+            -->
+        </div>
+
+        <h:commandButton value="Проверить"
+                         action="#{bean.completeRequest}"
+                         onclick="return validateAndSubmitForm();"
+                         id="submit">
+            <f:ajax execute="@form" render="areaChart,resultsTable"/>
+        </h:commandButton>
+        <h:commandButton value="Удалить все результаты" action="#{bean.deleteResults}"/>
+    </h:form>
+
+    <!-- Таблица результатов проверок -->
+    <div id="results-div" style="color: gray; background-color: transparent !important;" >
+
+        <!-- Нужно добавить вывод времени -->
+
+        <h:outputLabel value="Результаты проверок"/>
+        <p:dataTable id="resultsTable"
+                     value="#{bean.results}"
+                     var="result">
+            <p:column headerText="X">
+                <h:outputText value="#{result.x}" />
+            </p:column>
+            <p:column headerText="Y">
+                <h:outputText value="#{result.y}" />
+            </p:column>
+            <p:column headerText="R">
+                <h:outputText value="#{result.r}" />
+            </p:column>
+            <p:column headerText="Попадание в область">
+                <h:outputText value="#{result.hitIt ? 'Да' : 'Нет'}" />
+            </p:column>
+
+            <p:column headerText="Время тыка">
+                <h:outputText value="#{result.startTime}" />
+            </p:column>
+            <p:column headerText="Время выполнения">
+                <h:outputText value="#{result.execTime}" />
+            </p:column>
+        </p:dataTable>
+    </div>
+
+    <!-- Ссылка на стартовую страницу -->
+    <h:link value="К выбору Доктора" outcome="clock" />
+</h:body>
+</html>
